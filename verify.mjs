@@ -21,6 +21,7 @@ const check = (cond, ok, bad) => (cond ? pass(ok) : fail(bad));
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const ISSUES_URL = 'https://github.com/drrtw2000-coder/nonpagebench-store/issues';
 const ISSUE_NEW_BASE = 'https://github.com/drrtw2000-coder/nonpagebench-store/issues/new';
+const FORM_TEMPLATE_NAME = 'verified-build-request.yml';
 const CANONICAL_PAGE_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/';
 const CANONICAL_SITEMAP_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/sitemap.xml';
 const CANONICAL_SPECIMEN_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/specimen-249.html';
@@ -41,7 +42,7 @@ const BODY = [
   '',
   'I understand this issue is public, that a private handoff is arranged only after the sandbox is accepted, and that no payment is due unless I accept the result.'
 ].join('\n');
-const EXPECTED_ISSUE_URL = `${ISSUE_NEW_BASE}?title=${encodeURIComponent(TITLE)}&body=${encodeURIComponent(BODY)}`;
+const EXPECTED_ISSUE_URL = `${ISSUE_NEW_BASE}?template=${encodeURIComponent(FORM_TEMPLATE_NAME)}&title=${encodeURIComponent(TITLE)}&body=${encodeURIComponent(BODY)}`;
 const APPROVED_EXTERNAL_URLS = new Set([EXPECTED_ISSUE_URL, ISSUES_URL]);
 
 const HYPE_TERMS = [
@@ -589,6 +590,7 @@ if (issueAnchor) {
   check(Boolean(u), 'prefilled URL parses as a valid URL', 'prefilled URL does not parse');
   if (u) {
     check(u.origin + u.pathname === ISSUE_NEW_BASE, 'prefilled URL targets the nonpagebench-store new-issue form', 'prefilled URL targets the wrong repository path');
+    check(u.searchParams.get('template') === FORM_TEMPLATE_NAME, 'prefilled URL selects the structured verified-build-request issue form', 'prefilled URL does not select the structured issue form template');
     const title = u.searchParams.get('title') || '';
     const body = u.searchParams.get('body') || '';
     check(title.startsWith('[Verified build request]'), 'query title starts with [Verified build request]', `title prefix wrong: "${title}"`);
@@ -670,6 +672,7 @@ check(/^contact_links:\s*$/m.test(issueConfig), 'issue config defines contact_li
 const configUrls = [...issueConfig.matchAll(/^\s*url:\s*["']?(https:\/\/[^\s"']+)["']?\s*$/gm)].map((m) => m[1]);
 check(configUrls.some((u) => u === EXPECTED_ISSUE_URL || u.startsWith(`${ISSUE_NEW_BASE}?`)),
   'issue config redirects new requests to the prefilled nonpagebench-store form', 'issue config missing prefilled request redirect');
+check(configUrls.some((raw) => { try { return new URL(raw).searchParams.get('template') === FORM_TEMPLATE_NAME; } catch { return false; } }), 'issue config URL selects the structured issue form template', 'issue config URL missing structured form template parameter');
 check(configUrls.every((u) => u === ISSUES_URL || u === EXPECTED_ISSUE_URL || u.startsWith(`${ISSUE_NEW_BASE}?`)),
   'issue config URLs stay on the approved nonpagebench-store issue tracker', `issue config has unapproved URLs: ${configUrls.join(', ')}`);
 check(/^\s*about:/m.test(issueConfig), 'issue config contact links include about text', 'issue config contact links missing about text');
