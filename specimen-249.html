@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Worked internal specimen for a $249 Verified Build — NOT A CLIENT ORDER. A runnable, tested Webhook HMAC Verifier showing the exact deliverable standard: intake brief, acceptance criteria, verbatim test receipt, SHA-256 manifest and zero-upfront handover sequence.">
+  <title>Specimen: Webhook HMAC Verifier — $249 Verified Build (NOT A CLIENT ORDER) — Seed Tools</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http%3A//www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20x='1'%20y='1'%20width='30'%20height='30'%20rx='5'%20fill='%23f3ede2'%20stroke='%23a63d1b'%20stroke-width='2'/%3E%3Cpath%20d='M16%2025V13M16%2013c0-5%204-8%209-8%200%205-3%209-9%209M16%2018c0-3-3-6-7-6%200%204%202%207%207%207'%20fill='none'%20stroke='%231c1a17'%20stroke-width='2'%20stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="specimen-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="./" aria-label="Seed Tools — Verified build clearinghouse">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" focusable="false" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M16 25V13M16 13c0-5 4-8 9-8 0 5-3 9-9 9M16 18c0-3-3-6-7-6 0 4 2 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Seed Tools</span>
+          <span class="brand__sub">Worked build specimen</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#specimen-brief">Brief</a>
+        <a href="#specimen-receipt">Receipt</a>
+        <a href="#specimen-process">Sequence</a>
+        <a href="#specimen-intake">Request</a>
+        <a href="./">Clearinghouse</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap specimen-hero" id="top" aria-labelledby="specimen-title">
+      <div class="specimen-banner" role="note">
+        <strong>WORKED INTERNAL SPECIMEN — NOT A CLIENT ORDER.</strong>
+        <span>Built internally on real runnable code to show what a $249 Verified Build deliverable looks like before you approve any scope. No customers, paid orders, reviews or results exist yet.</span>
+      </div>
+      <p class="kicker"><span class="kicker__sq" aria-hidden="true"></span>Specimen handover · $249 Verified Build</p>
+      <h1 id="specimen-title">Webhook HMAC Verifier — a worked $249 handover, in public.</h1>
+      <p class="hero__lede">This is not a client case study. It is a self-initiated internal specimen: a small zero-dependency Node 22+ library and CLI that verifies HMAC-SHA256 webhook signatures with a timestamp replay window. Everything a $249 buyer would receive is here — intake brief, pass/fail criteria, verbatim test receipt, SHA-256 manifest and the downloadable ZIP. You pay nothing unless a sandbox you accept exists first.</p>
+      <div class="hero__actions">
+        <a class="btn btn--solid" href="#specimen-receipt">Inspect the receipt</a>
+        <a class="btn btn--ghost" href="#specimen-brief">Read the brief</a>
+        <a class="btn btn--ghost" href="./">Back to clearinghouse</a>
+      </div>
+      <dl class="specimen-facts">
+        <div><dt>Tier shown</dt><dd>$249 Verified Build</dd></div>
+        <div><dt>Upfront cost</dt><dd>$0 before acceptance</dd></div>
+        <div><dt>Environment</dt><dd>Node 22+, zero runtime deps</dd></div>
+        <div><dt>Verification</dt><dd>12/12 tests pass · exit 0</dd></div>
+        <div><dt>Deliverable</dt><dd>8,739-byte ZIP · 7 files</dd></div>
+        <div><dt>Status</dt><dd>Internal specimen only</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap specimen-section" id="specimen-brief" aria-labelledby="brief-title">
+      <header class="section-head">
+        <p class="kicker"><span class="kicker__sq" aria-hidden="true"></span>01 / Intake brief &amp; pass-fail contract</p>
+        <h2 id="brief-title">Written scope first, then work.</h2>
+        <p class="section-head__lede">A real request starts as a public issue with a spec like this. The goal, environment, in-scope items and binary acceptance checks are agreed before any sandbox work starts.</p>
+      </header>
+      <div class="specimen-grid">
+        <article class="specimen-panel">
+          <h3>The brief</h3>
+          <ul class="specimen-list">
+            <li><strong>Goal:</strong> verify HMAC-SHA256 webhook signatures safely with a timestamp replay window, and return machine-readable JSON from a CLI.</li>
+            <li><strong>Environment:</strong> Node 22+ with zero runtime dependencies; only Node built-ins.</li>
+            <li><strong>In scope:</strong> signing helper, constant-time verification helper, configurable timestamp skew window (default 300 seconds), explicit failure reasons, CLI exit codes 0/1/2, automated tests and docs.</li>
+            <li><strong>Out of scope:</strong> HTTP server or framework middleware, durable nonce replay cache, key rotation, secret storage, RSA/ECDSA/JWT, TypeScript types and framework adapters.</li>
+          </ul>
+        </article>
+        <article class="specimen-panel">
+          <h3>Pass/fail acceptance criteria</h3>
+          <ol class="specimen-list">
+            <li><code>node --test test/*.test.mjs</code> exits 0 and passes all 12 tests: valid signature, tampered body, wrong secret, tolerance edges past/future, malformed signature/timestamp, invalid secret/tolerance/body/now, and CLI exit codes 0/1/2.</li>
+            <li>No runtime dependencies: implementation imports only <code>node:crypto</code> and <code>node:fs</code>; no <code>dependencies</code> in <code>package.json</code>.</li>
+            <li>Docs are present and honest: README usage and limits, MIT LICENSE for this specimen, and HANDOVER with scope and limits.</li>
+            <li>ZIP contents, byte sizes and SHA-256 values match the manifest and receipt below.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap specimen-section" id="specimen-receipt" aria-labelledby="receipt-title">
+      <header class="section-head">
+        <p class="kicker"><span class="kicker__sq" aria-hidden="true"></span>02 / Verbatim verification receipt</p>
+        <h2 id="receipt-title">Real run, real hashes, no invented logs.</h2>
+        <p class="section-head__lede">Captured locally on 2026-12-23 with Node v25.6.1 (requires Node ≥22). Recompute any hash yourself from the ZIP.</p>
+      </header>
+      <div class="specimen-grid">
+        <article class="specimen-panel">
+          <h3>Test run</h3>
+          <p class="specimen-meta">Command: <code>node --test test/*.test.mjs</code> · exit code <strong>0</strong></p>
+          <pre class="specimen-code"><code>tests 12
+suites 0
+pass 12
+fail 0
+cancelled 0
+skipped 0
+todo 0</code></pre>
+          <p class="specimen-meta">Test names covered: HMAC hex output, valid signature acceptance, tampered body rejection, wrong secret rejection, past/future timestamp tolerance, malformed signature/timestamp reasons, invalid now, invalid secret/tolerance/body, timestamp parsing, CLI valid exit 0, CLI tampered exit 1, CLI body-file/usage/help exit 2.</p>
+        </article>
+        <article class="specimen-panel">
+          <h3>Package</h3>
+          <ul class="specimen-list">
+            <li><strong>Download:</strong> <a href="webhook-hmac-verifier-specimen-1.0.0.zip" download>webhook-hmac-verifier-specimen-1.0.0.zip</a> (8,739 bytes)</li>
+            <li><strong>ZIP SHA-256:</strong> <code class="specimen-hash">8a37730db1d8283e8f3c46dab6d2fd16341d2abd5d8f92669030510575073181</code></li>
+            <li><strong>Manifest:</strong> <a href="specimen-manifest.json">specimen-manifest.json</a></li>
+            <li><strong>License:</strong> MIT for this specimen code only; not a client deliverable.</li>
+            <li><strong>Observations:</strong> The ZIP contains the <code>webhook-hmac-verifier/</code> folder with README, HANDOVER, LICENSE, package.json, bin, src and test files.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="specimen-table-wrap">
+        <table class="specimen-table">
+          <caption>File manifest — SHA-256 per file inside the ZIP</caption>
+          <thead>
+            <tr><th scope="col">Path</th><th scope="col">Bytes</th><th scope="col">SHA-256</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>webhook-hmac-verifier/HANDOVER.md</code></td><td>3,320</td><td><code>90058c07198610ebed9572a2f1d5cce701f247bb88770129bb26feff05bf5db8</code></td></tr>
+            <tr><td><code>webhook-hmac-verifier/LICENSE</code></td><td>1,072</td><td><code>2df18da1d8fa2d1e505b54d3b77f4d48670a7ab8a69214462e2ac411e992f32c</code></td></tr>
+            <tr><td><code>webhook-hmac-verifier/README.md</code></td><td>2,489</td><td><code>ccfa9ed4f010054f81d24307d9d4109b0a38db20abe6c97f3fdb125c24e93a09</code></td></tr>
+            <tr><td><code>webhook-hmac-verifier/bin/webhook-hmac-verify.mjs</code></td><td>3,424</td><td><code>0c89b6f4560c9db9ee54cd0159fbcd11092f6a1b8c43a5d883d95db9fd734d2e</code></td></tr>
+            <tr><td><code>webhook-hmac-verifier/package.json</code></td><td>457</td><td><code>56d3762ab22db44e9dfc0ac2c96a139a81e489d8af6e533e4715ffdf53b631fd</code></td></tr>
+            <tr><td><code>webhook-hmac-verifier/src/webhook-verify.mjs</code></td><td>3,086</td><td><code>2377b673b57442e7219780bd080535c284d5b2ee3c9e29c2adf43a8556f7fe74</code></td></tr>
+            <tr><td><code>webhook-hmac-verifier/test/webhook-verify.test.mjs</code></td><td>6,336</td><td><code>34627a4a9dff21e0e1b6ca7e01ee851d83f0fa7238008b080156bc37f5c6f626</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="wrap specimen-section" id="specimen-process" aria-labelledby="process-title">
+      <header class="section-head">
+        <p class="kicker"><span class="kicker__sq" aria-hidden="true"></span>03 / Zero-upfront handover sequence</p>
+        <h2 id="process-title">You see the tested thing before paying.</h2>
+      </header>
+      <ol class="specimen-steps">
+        <li><strong>Public spec issue.</strong> You open a public issue with goal, environment, acceptance criteria and limits. Never include secrets or private code.</li>
+        <li><strong>Sandbox at $0 upfront.</strong> We agree written criteria, then build and test a sandbox artifact or PR diff and show the tests and receipt.</li>
+        <li><strong>You verify.</strong> Check the artifact against the agreed criteria and decide whether it is worth it.</li>
+        <li><strong>Accept, then pay.</strong> Only if you accept, a private Polar checkout link is issued; after payment the agreed files/diff are handed over. If you decline, nothing is owed. No public checkout link or buy button is shown here.</li>
+      </ol>
+    </section>
+
+    <section class="wrap specimen-section" id="specimen-intake" aria-labelledby="intake-title">
+      <header class="section-head">
+        <p class="kicker"><span class="kicker__sq" aria-hidden="true"></span>04 / Request intake</p>
+        <h2 id="intake-title">Want a build like this for your scope?</h2>
+        <p class="section-head__lede">Use the clearinghouse request flow or open a public issue. Requests are public; never post passwords, API keys, tokens, <code>.env</code> values or private code.</p>
+      </header>
+      <div class="hero__actions">
+        <a class="btn btn--solid" href="./#request">Request a verified build</a>
+        <a class="btn btn--ghost" href="https://github.com/drrtw2000-coder/nonpagebench-store/issues" target="_blank" rel="noopener noreferrer">Open the public issue tracker</a>
+      </div>
+    </section>
+
+    <section class="wrap specimen-section" id="specimen-limits" aria-labelledby="limits-title">
+      <header class="section-head">
+        <p class="kicker"><span class="kicker__sq" aria-hidden="true"></span>Honest limits</p>
+        <h2 id="limits-title">What this specimen is not.</h2>
+      </header>
+      <ul class="specimen-list">
+        <li><strong>Not a client order or result.</strong> No customers, paid orders, reviews, ratings or revenue results exist yet; none are claimed.</li>
+        <li><strong>Stateless replay window only.</strong> It rejects old or future timestamps but has no durable nonce store; the same signed payload can be replayed inside the window. Add your own idempotency storage if needed.</li>
+        <li><strong>HMAC-SHA256 only</strong> over UTF-8 text bodies (CLI caps body files at 1 MiB). No RSA/ECDSA/JWT, key rotation or secret management.</li>
+        <li><strong>Not a security audit, certification or penetration test.</strong> Review before production use.</li>
+        <li><strong>No promises beyond the agreed scope.</strong> No income, outcome or uptime promises; we may decline any spec. Refund policy has not been published yet (owner decision); if something inside agreed scope is wrong, report it in the issue and we will fix it.</li>
+        <li><strong>Not affiliated with</strong> n8n, Make, Microsoft, the Visual Studio Marketplace or Polar beyond selling through Polar checkout.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div>
+        <p class="site-footer__brand">Seed Tools · Worked build specimen</p>
+        <p class="site-footer__note">Worked internal specimen — not a client order. No cookies, analytics or external requests on load; no executable scripts on this page.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="./">Clearinghouse</a>
+        <a href="#specimen-receipt">Receipt</a>
+        <a href="#specimen-intake">Request</a>
+        <a href="#top">Back to top ↑</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "specimen": "Webhook HMAC Verifier — worked internal specimen (NOT A CLIENT ORDER)",
+  "created": "2026-12-23",
+  "node_tests": {
+    "cmd": "node --test test/*.test.mjs",
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "exit": 0
+  },
+  "files": [
+    {
+      "path": "webhook-hmac-verifier/HANDOVER.md",
+      "bytes": 3320,
+      "sha256": "90058c07198610ebed9572a2f1d5cce701f247bb88770129bb26feff05bf5db8"
+    },
+    {
+      "path": "webhook-hmac-verifier/LICENSE",
+      "bytes": 1072,
+      "sha256": "2df18da1d8fa2d1e505b54d3b77f4d48670a7ab8a69214462e2ac411e992f32c"
+    },
+    {
+      "path": "webhook-hmac-verifier/README.md",
+      "bytes": 2489,
+      "sha256": "ccfa9ed4f010054f81d24307d9d4109b0a38db20abe6c97f3fdb125c24e93a09"
+    },
+    {
+      "path": "webhook-hmac-verifier/bin/webhook-hmac-verify.mjs",
+      "bytes": 3424,
+      "sha256": "0c89b6f4560c9db9ee54cd0159fbcd11092f6a1b8c43a5d883d95db9fd734d2e"
+    },
+    {
+      "path": "webhook-hmac-verifier/package.json",
+      "bytes": 457,
+      "sha256": "56d3762ab22db44e9dfc0ac2c96a139a81e489d8af6e533e4715ffdf53b631fd"
+    },
+    {
+      "path": "webhook-hmac-verifier/src/webhook-verify.mjs",
+      "bytes": 3086,
+      "sha256": "2377b673b57442e7219780bd080535c284d5b2ee3c9e29c2adf43a8556f7fe74"
+    },
+    {
+      "path": "webhook-hmac-verifier/test/webhook-verify.test.mjs",
+      "bytes": 6336,
+      "sha256": "34627a4a9dff21e0e1b6ca7e01ee851d83f0fa7238008b080156bc37f5c6f626"
+    }
+  ],
+  "zip": {
+    "file": "webhook-hmac-verifier-specimen-1.0.0.zip",
+    "bytes": 8739,
+    "sha256": "8a37730db1d8283e8f3c46dab6d2fd16341d2abd5d8f92669030510575073181"
+  }
+}

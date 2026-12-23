@@ -5,6 +5,7 @@
  * Exits 0 when every check passes, 1 otherwise. No dependencies, no network.
  */
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -152,7 +153,8 @@ console.log('Verified build clearinghouse — self-check\n');
 const ownerDocs = existsSync(join(root, 'OFFER_COPY.md'));
 const requiredFiles = [
   'index.html', 'site.css', 'README.md', 'verify.mjs', '.nojekyll',
-  'robots.txt', 'sitemap.xml', 'llms.txt', '.github/ISSUE_TEMPLATE/config.yml'
+  'robots.txt', 'sitemap.xml', 'llms.txt', '.github/ISSUE_TEMPLATE/config.yml',
+  'specimen-249.html', 'specimen-manifest.json', 'webhook-hmac-verifier-specimen-1.0.0.zip'
 ];
 if (ownerDocs) requiredFiles.push('OFFER_COPY.md');
 for (const f of requiredFiles) {
@@ -166,6 +168,8 @@ let robots = '';
 let sitemap = '';
 let llms = '';
 let issueConfig = '';
+let specimenHtml = '';
+let manifestText = '';
 try {
   html = read('index.html');
   css = read('site.css');
@@ -174,6 +178,8 @@ try {
   sitemap = read('sitemap.xml');
   llms = read('llms.txt');
   issueConfig = read('.github/ISSUE_TEMPLATE/config.yml');
+  specimenHtml = read('specimen-249.html');
+  manifestText = read('specimen-manifest.json');
   if (ownerDocs) offer = read('OFFER_COPY.md');
 } catch (err) {
   fail(`could not read core files: ${err.message}`);
@@ -184,7 +190,9 @@ try {
 const docs = {
   'index.html': html, 'site.css': css, 'README.md': readme,
   'robots.txt': robots, 'sitemap.xml': sitemap, 'llms.txt': llms,
-  '.github/ISSUE_TEMPLATE/config.yml': issueConfig
+  '.github/ISSUE_TEMPLATE/config.yml': issueConfig,
+  'specimen-249.html': specimenHtml,
+  'specimen-manifest.json': manifestText
 };
 if (ownerDocs) docs['OFFER_COPY.md'] = offer;
 for (const [name, text] of Object.entries(docs)) {
@@ -320,7 +328,7 @@ for (const asset of [...new Set(localAssets)]) {
   const clean = asset.split(/[?#]/)[0];
   check(existsSync(join(root, clean)), `local asset exists: ${clean}`, `missing local asset: ${clean}`);
 }
-check(localAssets.every((a) => a === 'site.css'), 'the only external-file reference is site.css', `unexpected local asset references: ${localAssets.join(', ')}`);
+check(localAssets.every((a) => a === 'site.css' || a === 'specimen-249.html'), 'the only external-file references are site.css and specimen-249.html', `unexpected local asset references: ${localAssets.join(', ')}`);
 
 // Headings and landmarks
 const h1s = tags.filter((t) => t.name === 'h1');
@@ -650,6 +658,32 @@ check(configUrls.some((u) => u === EXPECTED_ISSUE_URL || u.startsWith(`${ISSUE_N
 check(configUrls.every((u) => u === ISSUES_URL || u === EXPECTED_ISSUE_URL || u.startsWith(`${ISSUE_NEW_BASE}?`)),
   'issue config URLs stay on the approved nonpagebench-store issue tracker', `issue config has unapproved URLs: ${configUrls.join(', ')}`);
 check(/^\s*about:/m.test(issueConfig), 'issue config contact links include about text', 'issue config contact links missing about text');
+
+// --- Worked specimen page and downloadable artifact -----------------------
+check(html.includes('href="specimen-249.html"'), 'index.html links the worked $249 specimen page', 'index.html missing specimen link');
+check(/^<!DOCTYPE html>/i.test(specimenHtml.trim()) && /<html\b[^>]*\blang="en"/i.test(specimenHtml), 'specimen page is valid HTML with lang="en"', 'specimen page missing doctype/lang');
+check(/<meta\b[^>]*name="viewport"[^>]*content="width=device-width, initial-scale=1"/i.test(specimenHtml), 'specimen page has responsive viewport meta', 'specimen page missing viewport meta');
+check(/<link\b[^>]*rel="stylesheet"[^>]*href="site\.css"[^>]*>/i.test(specimenHtml), 'specimen page links local site.css', 'specimen page does not link site.css');
+check(!/<script\b/i.test(specimenHtml), 'specimen page contains no scripts', 'specimen page contains a script tag');
+const specimenLc = specimenHtml.toLowerCase();
+check(specimenLc.includes('worked internal specimen') && specimenLc.includes('not a client order'), 'specimen page prominently labels itself as a worked internal specimen, not a client order', 'specimen page missing not-a-client-order label');
+check(specimenLc.includes('no customers, paid orders, reviews or results exist yet'), 'specimen page states no customers/orders/reviews/results exist', 'specimen page missing no-customers disclosure');
+check(specimenLc.includes('no public checkout link') && specimenLc.includes('after payment') && specimenLc.includes('if you decline, nothing is owed'), 'specimen page explains zero-upfront accept-then-pay handover', 'specimen page missing handover honesty');
+check(specimenHtml.includes('href="webhook-hmac-verifier-specimen-1.0.0.zip"') && specimenHtml.includes('href="specimen-manifest.json"'), 'specimen page links the ZIP and manifest', 'specimen page missing ZIP/manifest link');
+const specimenMasked = specimenHtml.split(ISSUES_URL).join('').replace(/href="https:\/\/drrtw2000-coder\.github\.io\/[^"]*"/g, '');
+check(!/https?:\/\//i.test(specimenMasked.replace(/data:image\/svg\+xml,[^"]+/g, '')), 'specimen page has no unapproved external URLs', 'specimen page contains an unapproved external URL');
+let manifest = null;
+try { manifest = JSON.parse(manifestText); } catch { manifest = null; }
+check(Boolean(manifest && Array.isArray(manifest.files) && manifest.zip), 'specimen manifest parses with files and zip', 'specimen manifest malformed');
+if (manifest && Array.isArray(manifest.files) && manifest.zip) {
+  const zipBuf = readFileSync(join(root, 'webhook-hmac-verifier-specimen-1.0.0.zip'));
+  const zipSha = createHash('sha256').update(zipBuf).digest('hex');
+  check(zipBuf.length === manifest.zip.bytes && zipSha === manifest.zip.sha256, 'specimen ZIP bytes and SHA-256 match manifest', 'specimen ZIP does not match manifest');
+  check(manifest.files.length === 7 && manifest.files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256) && f.bytes > 0), 'specimen manifest lists 7 files with SHA-256 and byte sizes', 'specimen manifest file list incomplete');
+  check(manifest.node_tests && manifest.node_tests.tests === 12 && manifest.node_tests.pass === 12 && manifest.node_tests.fail === 0 && manifest.node_tests.exit === 0, 'specimen receipt records 12/12 tests pass exit 0', 'specimen test receipt mismatch');
+  check(manifestText.includes('NOT A CLIENT ORDER'), 'specimen manifest labels itself not a client order', 'specimen manifest missing label');
+  check(specimenHtml.includes(manifest.zip.sha256) && specimenHtml.includes('12/12 tests pass'), 'specimen page displays the real ZIP hash and test result', 'specimen page missing ZIP hash/test result');
+}
 
 // --- README checks -------------------------------------------------------
 const hasAllowedReadmeUrl = (url) => {
