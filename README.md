@@ -13,6 +13,6 @@ Static public page for the Seed Tools request-first offer: we build and test a s
 
 Requests happen through the public GitHub issue tracker at https://github.com/drrtw2000-coder/nonpagebench-store/issues (the page includes a prefilled new-issue link). Do not post passwords, API keys, tokens, `.env` values, or private code in a public issue.
 
-There is no public checkout link or buy button on this page. A private Polar checkout link for the $249 unlock exists and is sent only after written acceptance of the sandbox; no Polar product exists yet for the $299 or $499 builds. A Polar checkout link is issued only after the sandbox is accepted.
+There is no public checkout link or buy button on this page. Private Polar products exist for all three unlocks ($249, $299 and $499), and each private checkout link is sent only after written acceptance of the sandbox against agreed criteria. A Polar checkout link is issued only after the sandbox is accepted.
 
 No requests, orders, reviews, or customers are claimed. No outcome or income promises are made. n8n, Cloudflare, Polar, and GitHub are trademarks of their respective owners; no affiliation or endorsement.

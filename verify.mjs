@@ -361,9 +361,10 @@ const pagePhrases = [
   '$299',
   '$499',
   'request first; a polar checkout link is issued only after the sandbox is accepted',
-  'a private polar checkout link for the $249 unlock exists and is sent only after written acceptance of the sandbox',
-  'no polar product exists yet for the $299 or $499 builds',
-  'verified build unlock — $249 (request-first)',
+  'no public checkout link',
+  'private polar products exist for all three unlocks',
+  'their checkout links are sent only after written acceptance of the sandbox',
+  'private polar product exists for this unlock',
   'live testable artifact',
   'verification receipt',
   'commit sha',
@@ -398,7 +399,11 @@ const stalePolarClaims = [
   'no polar product exists yet for these three builds',
   'no polar product exists yet for any of these',
   'no polar product exists for any of these offers',
-  'no polar product exists for any offer'
+  'no polar product exists for any offer',
+  'no polar product exists yet for the $299',
+  'no polar product exists yet for the $499',
+  'no polar product exists yet for the $249',
+  'no $299/$499 polar product'
 ];
 const stalePagePolar = stalePolarClaims.filter((s) => lowPage.includes(s));
 check(stalePagePolar.length === 0, 'no stale universal "no Polar product exists" claims on the page', `page still has stale Polar claims: ${stalePagePolar.join(' | ')}`);
@@ -420,15 +425,9 @@ for (const item of offers) {
   check(cardText.includes(item.title.toLowerCase()), `${item.id}: title present`, `${item.id}: title missing`);
   check(cardText.includes(item.price), `${item.id}: unlock price ${item.price} present`, `${item.id}: price ${item.price} missing`);
   check(cardText.includes('outcome-contingent unlock price'), `${item.id}: labelled outcome-contingent unlock price`, `${item.id}: missing unlock-price label`);
-  if (item.id === 'offer-n8n') {
-    check(cardText.includes('no public checkout link') && cardText.includes('a private polar checkout link for the $249 unlock exists') && cardText.includes('only after written acceptance of the sandbox'),
-      `${item.id}: states no public checkout link and private $249 link sent only after written acceptance`,
-      `${item.id}: missing accurate request-first checkout note`);
-  } else {
-    check(cardText.includes('no polar product exists yet') && cardText.includes('only after the sandbox is accepted'),
-      `${item.id}: states no Polar product yet and checkout only after sandbox acceptance`,
-      `${item.id}: missing request-first checkout note`);
-  }
+  check(cardText.includes('no public checkout link') && cardText.includes('private polar product exists for this unlock') && cardText.includes('only after written acceptance of the sandbox'),
+    `${item.id}: states no public checkout link and private product link sent only after written acceptance`,
+    `${item.id}: missing accurate request-first checkout note`);
   check(cardText.includes('commit sha') && cardText.includes('screenshots'), `${item.id}: receipt evidence named in card`, `${item.id}: receipt evidence missing`);
   check(/<a\b[^>]*class="[^"]*btn--request[^"]*"[^>]*href="#request"/.test(match[1]), `${item.id}: request button targets #request`, `${item.id}: request button missing or not pointing to #request`);
 }
@@ -492,9 +491,11 @@ if (ownerDocs) {
     '$299',
     '$499',
     'request first; a polar checkout link is issued only after the sandbox is accepted',
-    'a private polar checkout link for the $249 unlock exists and is sent only after written acceptance of the sandbox',
-    'no polar product exists yet for the $299 or $499 builds',
+    'private polar products exist for all three unlocks',
+    'their private checkout links are sent only after written acceptance of the sandbox',
     'Verified Build Unlock — $249 (request-first)',
+    'Repo Agent Hardening PR Unlock — $299 (request-first)',
+    'Workers + Polar Micro-App Unlock — $499 (request-first)',
     'single-business commercial license',
     'No outcome or income promises',
     'requests are public',
@@ -522,7 +523,10 @@ if (ownerDocs) {
     'no polar product exists for any of these offers',
     'no polar products exist for any of the three builds',
     'no polar product exists yet for these three builds',
-    'no polar product exists yet for any of these builds'
+    'no polar product exists yet for any of these builds',
+    'no polar product exists yet for the $299',
+    'no polar product exists yet for the $499',
+    'no polar product exists yet for the $249'
   ].filter((s) => readme.toLowerCase().includes(s));
   check(staleReadmePolar.length === 0, 'README has no stale universal "no Polar product" claims', `README has stale Polar claims: ${staleReadmePolar.join(' | ')}`);
 
@@ -540,8 +544,8 @@ if (ownerDocs) {
     '$249',
     '$299',
     '$499',
-    'no Polar product exists yet for the $299 or $499 builds',
-    '$249 private unlock link exists and is sent only after written acceptance of the sandbox',
+    'private polar products exist for all three unlocks',
+    'their checkout links are sent only after written acceptance of the sandbox',
     'pay only if you accept',
     'single-business commercial license',
     'acceptance criteria',
@@ -557,7 +561,11 @@ if (ownerDocs) {
     'no polar product exists for any',
     'no polar product exists for these offers',
     'no polar product exists for any of these offers',
-    'no polar product exists yet;'
+    'no polar product exists yet;',
+    'no polar product exists yet for the $299',
+    'no polar product exists yet for the $499',
+    'no polar product yet for $299/$499',
+    'no $299/$499 polar product yet'
   ].filter((s) => offer.toLowerCase().includes(s));
   check(staleOfferPolar.length === 0, 'OFFER_COPY has no stale universal "no Polar product" claims', `OFFER_COPY has stale Polar claims: ${staleOfferPolar.join(' | ')}`);
 } else {
@@ -569,8 +577,8 @@ if (ownerDocs) {
     '.nojekyll',
     'node verify.mjs',
     'no public checkout link',
-    'a private Polar checkout link for the $249 unlock exists and is sent only after written acceptance of the sandbox',
-    'no Polar product exists yet for the $299 or $499 builds',
+    'private polar products exist for all three unlocks',
+    'sent only after written acceptance of the sandbox',
     'no requests, orders, reviews',
     ISSUES_URL
   ];
