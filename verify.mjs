@@ -20,6 +20,8 @@ const check = (cond, ok, bad) => (cond ? pass(ok) : fail(bad));
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const ISSUES_URL = 'https://github.com/drrtw2000-coder/nonpagebench-store/issues';
 const ISSUE_NEW_BASE = 'https://github.com/drrtw2000-coder/nonpagebench-store/issues/new';
+const CANONICAL_PAGE_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/';
+const CANONICAL_SITEMAP_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/sitemap.xml';
 const POLAR_HOST = 'polar' + '.sh';
 const POLAR_CLIENT_MARK = 'polar' + '_cl_';
 const MAILTO_MARK = 'mail' + 'to:';
@@ -48,6 +50,13 @@ const HYPE_TERMS = [
 ];
 const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/;
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+const bannedHype = (text) => {
+  const scrubbed = text.toLowerCase()
+    .replace(/\bno guarantees?\b/g, '')
+    .replace(/\bnot a guarantee\b/g, '')
+    .replace(/\bnot guaranteed\b/g, '');
+  return HYPE_TERMS.filter((term) => scrubbed.includes(term));
+};
 const LEAK_PATTERNS = [
   ['absolute local repo path', new RegExp('D:' + '\\\\' + 'repos', 'i')],
   ['temp path marker', new RegExp('\\.' + 'tmp' + '(?:[\\\\/]|$)', 'i')],
@@ -141,8 +150,11 @@ console.log('Verified build clearinghouse — self-check\n');
 
 // --- Files exist -----------------------------------------------------------
 const ownerDocs = existsSync(join(root, 'OFFER_COPY.md'));
-const requiredFiles = ['index.html', 'site.css', 'README.md', 'verify.mjs'];
-requiredFiles.push(ownerDocs ? 'OFFER_COPY.md' : '.nojekyll');
+const requiredFiles = [
+  'index.html', 'site.css', 'README.md', 'verify.mjs', '.nojekyll',
+  'robots.txt', 'sitemap.xml', 'llms.txt', '.github/ISSUE_TEMPLATE/config.yml'
+];
+if (ownerDocs) requiredFiles.push('OFFER_COPY.md');
 for (const f of requiredFiles) {
   check(existsSync(join(root, f)), `file exists: ${f}`, `missing required file: ${f}`);
 }
@@ -150,10 +162,18 @@ let html = '';
 let css = '';
 let readme = '';
 let offer = '';
+let robots = '';
+let sitemap = '';
+let llms = '';
+let issueConfig = '';
 try {
   html = read('index.html');
   css = read('site.css');
   readme = read('README.md');
+  robots = read('robots.txt');
+  sitemap = read('sitemap.xml');
+  llms = read('llms.txt');
+  issueConfig = read('.github/ISSUE_TEMPLATE/config.yml');
   if (ownerDocs) offer = read('OFFER_COPY.md');
 } catch (err) {
   fail(`could not read core files: ${err.message}`);
@@ -161,7 +181,11 @@ try {
 }
 
 // --- Invisible / control characters ---------------------------------------
-const docs = { 'index.html': html, 'site.css': css, 'README.md': readme };
+const docs = {
+  'index.html': html, 'site.css': css, 'README.md': readme,
+  'robots.txt': robots, 'sitemap.xml': sitemap, 'llms.txt': llms,
+  '.github/ISSUE_TEMPLATE/config.yml': issueConfig
+};
 if (ownerDocs) docs['OFFER_COPY.md'] = offer;
 for (const [name, text] of Object.entries(docs)) {
   check(!INVISIBLE.test(text), `${name} contains no invisible formatting characters`, `${name} contains invisible formatting characters`);
@@ -172,8 +196,7 @@ for (const [name, text] of Object.entries(docs)) {
   check(brandOnlyInIssueRepo(text), `${name} mentions the shelved brand only inside nonpagebench-store URLs`, `${name} contains a standalone shelved brand reference`);
 }
 for (const [name, text] of Object.entries(docs)) {
-  const low = text.toLowerCase();
-  const found = HYPE_TERMS.filter((term) => low.includes(term));
+  const found = bannedHype(text);
   check(found.length === 0, `${name} has no banned sales-hype terms`, `${name} contains banned sales-hype terms: ${found.join(', ')}`);
 }
 for (const [name, text] of Object.entries(docs)) {
@@ -310,19 +333,118 @@ check(tags.some((t) => t.name === 'a' && t.attrs.href === '#top' && t.attrs['ari
 check(!tags.some((t) => t.name === 'img'), 'no <img> elements that could load external images', 'unexpected <img> element');
 check(tags.some((t) => t.name === 'svg' && t.attrs['aria-hidden'] === 'true'), 'decorative SVG is aria-hidden', 'logo SVG is not exposed safely');
 
-// --- No scripts at all ----------------------------------------------------
-check(!/<script\b/i.test(html), 'index.html has zero script elements', 'index.html contains a script element');
+// --- Structured data: only one inert JSON-LD block -----------------------
+const scriptBlocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+const scriptOpenTags = [...html.matchAll(/<script\b[^>]*>/gi)];
+check(scriptOpenTags.length === 1 && scriptBlocks.length === 1,
+  'index.html has exactly one <script> element and it is properly closed',
+  `expected exactly one closed script element; found ${scriptOpenTags.length} open and ${scriptBlocks.length} closed`);
+check(!/<script\b[^>]*\bsrc\s*=/i.test(html), 'no external or inline executable script src attributes', 'script src attribute found');
+let ld = null;
+let ldScriptTag = '';
+if (scriptBlocks.length === 1) {
+  const attrsText = scriptBlocks[0][1];
+  const ldRaw = scriptBlocks[0][2].trim();
+  ldScriptTag = scriptBlocks[0][0];
+  const ldAttrs = parseAttrs(attrsText);
+  const attrKeys = Object.keys(ldAttrs);
+  check(ldAttrs.type === 'application/ld+json' && attrKeys.length === 1,
+    'the single script element is inert application/ld+json metadata (only a type attribute)',
+    `script element must have only type="application/ld+json"; found attributes: ${attrKeys.join(', ') || '(none)'}`);
+  const headHtml = (html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || ['', ''])[1];
+  check(headHtml.includes(ldScriptTag), 'JSON-LD metadata block is inside <head>', 'JSON-LD block is not inside <head>');
+  try {
+    ld = JSON.parse(ldRaw);
+    pass('JSON-LD block parses as valid JSON');
+  } catch (err) {
+    fail(`JSON-LD block is not valid JSON: ${err.message}`);
+  }
+} else {
+  fail('JSON-LD metadata block missing or malformed');
+}
+
+const ldNodes = ld && Array.isArray(ld['@graph']) ? ld['@graph'] : (ld ? [ld] : []);
+const ldNode = (types) => ldNodes.find((n) => n && types.includes(n['@type']));
+const webPageNode = ldNode(['WebPage']);
+const serviceNode = ldNode(['Service', 'ProfessionalService']);
+if (ld) {
+  check(ld['@context'] === 'https://schema.org', 'JSON-LD @context is https://schema.org', 'JSON-LD @context must be https://schema.org');
+  check(Boolean(webPageNode), 'JSON-LD defines a WebPage node', 'JSON-LD missing WebPage node');
+  check(Boolean(serviceNode), 'JSON-LD defines a Service/ProfessionalService node', 'JSON-LD missing Service node');
+  if (webPageNode) {
+    check(webPageNode.url === CANONICAL_PAGE_URL, 'JSON-LD WebPage url is the canonical clearinghouse URL', `JSON-LD WebPage url wrong: ${webPageNode.url}`);
+    check(typeof webPageNode.name === 'string' && webPageNode.name.length >= 5, 'JSON-LD WebPage has a name', 'JSON-LD WebPage missing name');
+    check(typeof webPageNode.description === 'string' && webPageNode.description.length >= 40, 'JSON-LD WebPage has a description', 'JSON-LD WebPage missing description');
+  }
+  if (serviceNode) {
+    check(typeof serviceNode.name === 'string' && serviceNode.name.length >= 5, 'JSON-LD Service has a name', 'JSON-LD Service missing name');
+    check(typeof serviceNode.description === 'string' && serviceNode.description.length >= 40, 'JSON-LD Service has a description', 'JSON-LD Service missing description');
+    check(serviceNode.url === CANONICAL_PAGE_URL, 'JSON-LD Service url is the canonical clearinghouse URL', `JSON-LD Service url wrong: ${serviceNode.url}`);
+    const provider = serviceNode.provider || {};
+    check(provider['@type'] === 'Organization' && provider.name === 'Seed Tools',
+      'JSON-LD provider is Organization "Seed Tools"', 'JSON-LD provider must be Organization Seed Tools');
+    check(!('address' in provider) && !('telephone' in provider) && !('sameAs' in provider),
+      'JSON-LD provider invents no address, phone, or social profile', 'JSON-LD provider contains address/telephone/sameAs');
+    const offersLd = Array.isArray(serviceNode.offers) ? serviceNode.offers : [];
+    check(offersLd.length === 3, 'JSON-LD lists exactly three Offer nodes', `expected 3 JSON-LD offers, found ${offersLd.length}`);
+    const allowedOfferUrls = new Set([
+      CANONICAL_PAGE_URL, `${CANONICAL_PAGE_URL}#request`, ISSUES_URL, EXPECTED_ISSUE_URL
+    ]);
+    const expectedPrices = ['249', '299', '499'];
+    const prices = [];
+    let offersOk = true;
+    for (const o of offersLd) {
+      const price = o && o.price !== undefined ? String(o.price) : '';
+      const spec = o && o.priceSpecification ? o.priceSpecification : {};
+      const specPrice = spec.price !== undefined ? String(spec.price) : '';
+      if (o && o['@type'] !== 'Offer') offersOk = false;
+      if (!price || price !== specPrice) offersOk = false;
+      if ((o && o.priceCurrency) !== 'USD' || spec.priceCurrency !== 'USD' || spec['@type'] !== 'PriceSpecification') offersOk = false;
+      if (!o || !allowedOfferUrls.has(o.url)) offersOk = false;
+      if (o && o.availability && String(o.availability).endsWith('/InStock')) offersOk = false;
+      prices.push(price);
+    }
+    check(offersOk, 'JSON-LD offers use honest priceSpecification (USD), clearinghouse/issue URLs, and no instant-purchase availability',
+      'JSON-LD Offer nodes are malformed or point at an unapproved URL');
+    check(prices.slice().sort().join(',') === expectedPrices.join(','),
+      'JSON-LD offer prices are exactly 249, 299 and 499 USD', `JSON-LD offer prices wrong: ${prices.join(', ')}`);
+    const ldLc = JSON.stringify(ld).toLowerCase();
+    check(!/"aggregaterating"|"review"|"ratingvalue"|"awards?"|"telephone"|"address"|"sameas"/.test(ldLc),
+      'JSON-LD contains no invented reviews, ratings, awards, or contact details', 'JSON-LD contains invented reviews/ratings/awards/contact details');
+    check(!/\b(?:buy now|add to cart|order now|instant download)\b/.test(ldLc),
+      'JSON-LD makes no instant-buy claim', 'JSON-LD contains an instant-buy claim');
+    check(bannedHype(JSON.stringify(ld)).length === 0,
+      'JSON-LD has no banned sales-hype terms', 'JSON-LD contains banned sales-hype terms');
+    const ldUrls = [...new Set((JSON.stringify(ld).match(/https?:\/\/[^"\s]+/g) || []))];
+    const allowedLdUrls = new Set([
+      'https://schema.org', CANONICAL_PAGE_URL, `${CANONICAL_PAGE_URL}#request`,
+      `${CANONICAL_PAGE_URL}#webpage`, `${CANONICAL_PAGE_URL}#service`,
+      ISSUES_URL, EXPECTED_ISSUE_URL
+    ]);
+    const badLdUrls = ldUrls.filter((u) => !allowedLdUrls.has(u));
+    check(badLdUrls.length === 0, 'JSON-LD URLs are limited to schema.org, the canonical page, and the approved issue tracker',
+      `JSON-LD contains unapproved URLs: ${badLdUrls.join(', ')}`);
+  }
+}
+
+const htmlWithoutLd = ldScriptTag ? html.replace(ldScriptTag, '') : html;
+
+// --- No executable scripts ------------------------------------------------
+check(scriptBlocks.length === 1 && /^<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*<\/script\s*>$/i.test(ldScriptTag || ''),
+  'the only script element is the validated inert application/ld+json metadata block',
+  'index.html must contain no executable scripts; only one application/ld+json metadata block is allowed');
+check(!/<script\b/i.test(htmlWithoutLd), 'no executable script markup remains in index.html', 'executable script markup found in index.html');
 check(!/<style\b/i.test(html), 'index.html has no inline <style> block', 'index.html contains an inline style block');
 
 // --- External network / CSS checks ---------------------------------------
-let maskedHtml = html;
+let maskedHtml = htmlWithoutLd;
 for (const approved of APPROVED_EXTERNAL_URLS) {
   maskedHtml = maskedHtml.split(approved).join('').split(approved.replace(/&/g, '&amp;')).join('');
 }
 check(!/https?:\/\//i.test(maskedHtml), 'no unapproved external http(s) URLs in index.html', 'index.html contains an unapproved external http(s) URL');
 check(!/(?:href|src)\s*=\s*["']\/\//i.test(maskedHtml), 'no protocol-relative URLs in index.html', 'index.html contains a protocol-relative URL');
-check(!/<link\b[^>]*\bhref="https?:/i.test(html), 'no external stylesheet/font/preload links', 'external <link> found');
-check(!/style="[^"]*url\(/i.test(html), 'no inline style url() references', 'inline style url() found');
+check(!/<link\b[^>]*\bhref="https?:/i.test(htmlWithoutLd), 'no external stylesheet/font/preload links', 'external <link> found');
+check(!/style="[^"]*url\(/i.test(htmlWithoutLd), 'no inline style url() references', 'inline style url() found');
 
 check(!/https?:\/\//i.test(css), 'no external http(s) URLs in site.css', 'site.css contains an external http(s) URL');
 check(!/@import/i.test(css), 'no @import in site.css', 'site.css uses @import');
@@ -348,7 +470,7 @@ for (const cls of ['.offer-grid', '.offer__price', '.docket', '.evidence__grid',
 }
 
 // --- Page content assertions ----------------------------------------------
-const pageText = stripTags(html);
+const pageText = stripTags(htmlWithoutLd);
 const lowPage = pageText.toLowerCase();
 const pagePhrases = [
   'Zero-Upfront Verified Build Clearinghouse',
@@ -389,6 +511,7 @@ const pagePhrases = [
   '[verified build request]',
   'copy-to-email / manual path',
   'no public email address',
+  'no javascript / no executable scripts',
   'no affiliation with or endorsement by them'
 ];
 const missingPage = pagePhrases.filter((needle) => !lowPage.includes(needle.toLowerCase()));
@@ -469,6 +592,65 @@ check(docketText.includes('template') && docketText.includes('not a real order o
   'receipt specimen is not clearly labelled blank/non-real');
 
 // --- CSS/markup hooks used by the page exist in site.css ------------------- (covered above)
+// --- Discoverability and structured intake files ---------------------------
+check(/^User-agent:\s*\*\s*$/m.test(robots), 'robots.txt allows all crawlers', 'robots.txt missing User-agent: *');
+check(/^Allow:\s*\/\s*$/m.test(robots), 'robots.txt allows crawling the site', 'robots.txt missing Allow: /');
+const robotsSitemap = /^Sitemap:\s*(\S+)\s*$/m.exec(robots);
+check(Boolean(robotsSitemap) && robotsSitemap[1] === CANONICAL_SITEMAP_URL,
+  'robots.txt references the canonical sitemap URL', 'robots.txt missing or wrong Sitemap URL');
+check(!/Disallow:\s*\//m.test(robots), 'robots.txt does not block crawling', 'robots.txt blocks crawling');
+
+check(/^<\?xml\b[^>]*\?>/i.test(sitemap.trim()), 'sitemap.xml has an XML declaration', 'sitemap.xml missing XML declaration');
+check(/<urlset\b[^>]*xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/.test(sitemap), 'sitemap.xml uses the sitemap 0.9 namespace', 'sitemap.xml missing sitemap namespace');
+check(/<\/urlset>\s*$/i.test(sitemap.trim()), 'sitemap.xml closes </urlset>', 'sitemap.xml missing closing </urlset>');
+const sitemapLocs = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1]);
+check(sitemapLocs.length === 1 && sitemapLocs[0] === CANONICAL_PAGE_URL,
+  'sitemap.xml lists only the canonical clearinghouse URL', `sitemap.xml locations wrong: ${sitemapLocs.join(', ')}`);
+check(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sitemap), 'sitemap.xml includes an ISO date lastmod', 'sitemap.xml missing ISO lastmod');
+const sitemapUrls = [...new Set((sitemap.match(/https?:\/\/[^"\s<]+/g) || []))];
+check(sitemapUrls.length === 2 && sitemapUrls.includes('http://www.sitemaps.org/schemas/sitemap/0.9') && sitemapUrls.includes(CANONICAL_PAGE_URL) && !/<(?:image|video|news):/i.test(sitemap),
+  'sitemap.xml contains only the sitemap namespace and the canonical URL (no invented pages/media)',
+  `sitemap.xml URLs unexpected: ${sitemapUrls.join(', ')}`);
+
+const llmsLc = llms.toLowerCase();
+const llmsNeedles = [
+  '# zero-upfront verified build clearinghouse',
+  CANONICAL_PAGE_URL,
+  ISSUES_URL,
+  '$0 upfront',
+  'bespoke verified n8n workflow / quote engine',
+  'repo agent hardening pr',
+  'workers + polar micro-app',
+  '$249', '$299', '$499',
+  'sandbox then acceptance',
+  'no public checkout link',
+  'private polar products exist for all three unlocks',
+  'sent only after written acceptance of the sandbox',
+  'no guarantee',
+  'not a security certification',
+  'no reviews',
+  'customers'
+];
+const missingLlms = llmsNeedles.filter((needle) => !llmsLc.includes(needle.toLowerCase()));
+check(missingLlms.length === 0, 'llms.txt summarizes the page, three offer prices, flow, intake URL, and honest limits',
+  `llms.txt missing: ${missingLlms.join(' | ')}`);
+const llmsUrls = [...new Set((llms.match(/https:\/\/[^\s]+/g) || []))].map((u) => u.replace(/[.,;]+$/, ''));
+const badLlmsUrls = llmsUrls.filter((u) => u !== CANONICAL_PAGE_URL && u !== CANONICAL_SITEMAP_URL && u !== ISSUES_URL);
+check(llmsUrls.length >= 2 && badLlmsUrls.length === 0,
+  'llms.txt URLs are limited to the canonical page and issue tracker', `llms.txt contains unapproved URLs: ${badLlmsUrls.join(', ')}`);
+
+const configTopKeys = [...issueConfig.matchAll(/^([A-Za-z_][\w-]*):/gm)].map((m) => m[1]);
+check(configTopKeys.length === 2 && configTopKeys.includes('blank_issues_enabled') && configTopKeys.includes('contact_links'),
+  'issue config only disables blank issues and redirects via contact_links (no second form)', `unexpected issue config keys: ${configTopKeys.join(', ')}`);
+check(/^blank_issues_enabled:\s*false\s*$/m.test(issueConfig), 'issue config sets blank_issues_enabled: false', 'issue config must set blank_issues_enabled: false');
+check(/^contact_links:\s*$/m.test(issueConfig), 'issue config defines contact_links', 'issue config missing contact_links');
+const configUrls = [...issueConfig.matchAll(/^\s*url:\s*["']?(https:\/\/[^\s"']+)["']?\s*$/gm)].map((m) => m[1]);
+check(configUrls.some((u) => u === EXPECTED_ISSUE_URL || u.startsWith(`${ISSUE_NEW_BASE}?`)),
+  'issue config redirects new requests to the prefilled nonpagebench-store form', 'issue config missing prefilled request redirect');
+check(configUrls.every((u) => u === ISSUES_URL || u === EXPECTED_ISSUE_URL || u.startsWith(`${ISSUE_NEW_BASE}?`)),
+  'issue config URLs stay on the approved nonpagebench-store issue tracker', `issue config has unapproved URLs: ${configUrls.join(', ')}`);
+check(/^\s*about:/m.test(issueConfig), 'issue config contact links include about text', 'issue config contact links missing about text');
+
 // --- README checks -------------------------------------------------------
 const hasAllowedReadmeUrl = (url) => {
   let u;
@@ -485,8 +667,14 @@ if (ownerDocs) {
     'Pricing and checkout instructions',
     'Fulfillment checklist',
     'Honest limits',
-    'not hosted yet',
-    'publish only `index.html` and `site.css`',
+    'hosted at',
+    'publish only `index.html`, `site.css`',
+    'robots.txt',
+    'sitemap.xml',
+    'llms.txt',
+    '.github/ISSUE_TEMPLATE/config.yml',
+    'no javascript / no executable scripts',
+    'json-ld',
     '$249',
     '$299',
     '$499',
@@ -573,12 +761,20 @@ if (ownerDocs) {
     'Zero-Upfront Verified Build Clearinghouse',
     'index.html',
     'site.css',
+    'robots.txt',
+    'sitemap.xml',
+    'llms.txt',
+    '.github/ISSUE_TEMPLATE/config.yml',
     'verify.mjs',
     '.nojekyll',
+    'no javascript / no executable scripts',
+    'json-ld',
     'node verify.mjs',
     'no public checkout link',
     'private polar products exist for all three unlocks',
     'sent only after written acceptance of the sandbox',
+    'no guarantee',
+    'security certification',
     'no requests, orders, reviews',
     ISSUES_URL
   ];
@@ -587,9 +783,9 @@ if (ownerDocs) {
   const publicReadmeUrls = [...new Set((readme.match(/https:\/\/[^\s`"'<>]+/g) || []))];
   const unapprovedPublicUrls = publicReadmeUrls.filter((url) => {
     const trimmed = url.replace(/[.,;]+$/, '');
-    return trimmed !== ISSUES_URL && trimmed !== EXPECTED_ISSUE_URL;
+    return ![ISSUES_URL, EXPECTED_ISSUE_URL, CANONICAL_PAGE_URL, CANONICAL_SITEMAP_URL].includes(trimmed);
   });
-  check(unapprovedPublicUrls.length === 0, `public README URLs are limited to the approved issue tracker (${publicReadmeUrls.length} unique)`, `public README contains unapproved URLs: ${unapprovedPublicUrls.join(', ')}`);
+  check(unapprovedPublicUrls.length === 0, `public README URLs are limited to the approved clearinghouse and issue tracker links (${publicReadmeUrls.length} unique)`, `public README contains unapproved URLs: ${unapprovedPublicUrls.join(', ')}`);
   check(existsSync(join(root, '.nojekyll')), 'GitHub Pages .nojekyll marker present', 'missing .nojekyll for GitHub Pages');
 }
 

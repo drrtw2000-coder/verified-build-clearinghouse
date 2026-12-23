@@ -1,0 +1,29 @@
+# Zero-Upfront Verified Build Clearinghouse
+
+> Seed Tools builds and tests one small bespoke build in a sandbox first at $0 upfront. You review a live testable artifact and verification receipt against acceptance criteria agreed in writing, and pay the one-time unlock price only if you accept the result.
+
+Canonical page: https://drrtw2000-coder.github.io/verified-build-clearinghouse/
+Public request intake (GitHub issues): https://github.com/drrtw2000-coder/nonpagebench-store/issues
+
+## What this page is
+A static page for three request-first, zero-upfront verified builds from Seed Tools. The page states the offer, the verification receipt, the sandbox-then-acceptance process, intake instructions, and honest limits.
+
+## The three request-first offers (USD, one-time, per agreed build)
+- Bespoke verified n8n workflow / quote engine — $249 unlock price.
+- Repo agent hardening PR — $299 unlock price.
+- Workers + Polar micro-app — $499 unlock price.
+
+## Flow: zero upfront, sandbox then acceptance
+1. Open a public GitHub issue on the tracker above (the page includes a prefilled request link).
+2. Agree scope, acceptance checks, deadline, and unlock price in writing in the thread.
+3. Seed Tools builds and tests in a sandbox at $0 upfront using fixtures, test doubles, or builder-owned accounts.
+4. You review the live testable artifact and verification receipt (commit SHA, test output, screenshots, and applicable n8n Docker receipt).
+5. Accept or walk away: if you reject the sandbox, you owe $0. Only after written acceptance is a private Polar checkout link issued for the agreed unlock price.
+
+## Honest limits
+- No guarantee of outcomes, income, traffic, savings, or security; this is not a security certification or audit. Passing acceptance checks means the agreed sandbox checks passed, not that the build will produce a business result.
+- No reviews, ratings, endorsements, customers, or order volume exist yet; none are shown or claimed.
+- No public checkout link or buy button is shown. Private Polar products exist for all three unlocks ($249, $299, and $499), and their checkout links are sent only after written acceptance of the sandbox. No payment, deposit, or invoice is due before acceptance.
+- Requests are public: never post passwords, API keys, tokens, .env values, private customer data, or private code in an issue or first-contact message.
+- Sandbox builds use fixtures, test doubles, or builder-owned accounts. Live third-party connections, real payments, production deployment, and account connections happen only after acceptance in the private handoff.
+- n8n, Cloudflare, Polar, and GitHub are trademarks of their owners; no affiliation or endorsement.

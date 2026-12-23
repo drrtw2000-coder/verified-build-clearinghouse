@@ -15,6 +15,83 @@
   <meta name="twitter:title" content="Zero-Upfront Verified Build Clearinghouse — Seed Tools">
   <meta name="twitter:description" content="Sandbox first at $0 upfront. Unlock prices: $249 bespoke verified n8n workflow, $299 repo agent hardening PR, $499 Workers + Polar micro-app. Request first; a Polar checkout link is issued only after the sandbox is accepted. Private Polar products exist for all three unlocks ($249, $299 and $499), and their checkout links are sent only after written acceptance of the sandbox.">
   <link rel="stylesheet" href="site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/#webpage",
+        "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/",
+        "name": "Zero-Upfront Verified Build Clearinghouse",
+        "description": "Seed Tools builds and tests one small bespoke build in a sandbox at $0 upfront, delivers a live testable artifact and verification receipt, and requests the one-time unlock price only after you accept the result against written acceptance criteria. Request first; no public checkout link is shown.",
+        "inLanguage": "en",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Seed Tools",
+          "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/"
+        },
+        "mainEntity": {
+          "@id": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/#service"
+        }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/#service",
+        "name": "Zero-Upfront Verified Build Clearinghouse",
+        "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/",
+        "serviceType": "Zero-upfront sandbox-first verified builds: bespoke n8n workflow or quote engine, repo agent hardening PR, and Workers + Polar micro-app",
+        "description": "Build and test in a sandbox first at $0 upfront. A private Polar checkout link is sent only after written acceptance of the sandbox against agreed criteria; no public checkout link or buy button is shown on this page.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Seed Tools",
+          "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/"
+        },
+        "offers": [
+            {
+              "@type": "Offer",
+              "name": "Bespoke verified n8n workflow / quote engine",
+              "description": "One custom n8n workflow or quote engine built and tested in an n8n Docker sandbox against fixtures. Unlock price is payable only after written acceptance; request first.",
+              "price": "249",
+              "priceCurrency": "USD",
+              "priceSpecification": {
+                "@type": "PriceSpecification",
+                "price": "249",
+                "priceCurrency": "USD"
+              },
+              "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/#request"
+            },
+            {
+              "@type": "Offer",
+              "name": "Repo agent hardening PR",
+              "description": "One focused pull request for repo-specific agent rules, guard scripts or hooks, tests, and CI wiring, built and tested on a sandbox repository copy. Unlock price is payable only after written acceptance; request first.",
+              "price": "299",
+              "priceCurrency": "USD",
+              "priceSpecification": {
+                "@type": "PriceSpecification",
+                "price": "299",
+                "priceCurrency": "USD"
+              },
+              "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/#request"
+            },
+            {
+              "@type": "Offer",
+              "name": "Workers + Polar micro-app",
+              "description": "One small Cloudflare Workers backend with one scoped Polar integration, tested locally against fixtures and test-mode payloads. Unlock price is payable only after written acceptance; request first.",
+              "price": "499",
+              "priceCurrency": "USD",
+              "priceSpecification": {
+                "@type": "PriceSpecification",
+                "price": "499",
+                "priceCurrency": "USD"
+              },
+              "url": "https://drrtw2000-coder.github.io/verified-build-clearinghouse/#request"
+            }
+          ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -234,7 +311,7 @@
             <li>No reviews, ratings, customer counts, or order volume — none exist yet, so none are shown.</li>
             <li>No promises of income, revenue, savings, traffic, or any other outcome.</li>
             <li>No request for passwords, tokens, API keys, or <code>.env</code> values in a public issue.</li>
-            <li>No scripts, cookies, analytics, external fonts, images, or requests on load.</li>
+            <li>No JavaScript / no executable scripts, cookies, analytics, external fonts, images, or requests on load. The only script element is an inert JSON-LD metadata block in the head.</li>
           </ul>
           <p class="notice__foot">If a claim is not on this page, ask in the public issue before agreeing to anything.</p>
         </aside>
@@ -393,7 +470,7 @@ I understand this issue is public, that a private handoff is arranged only after
           </details>
           <details>
             <summary>Does this page track me or load anything from another site?</summary>
-            <p>No. This is a static HTML page with one local stylesheet and no scripts. It loads no external fonts, scripts, styles, images, or analytics, sets no cookies, and makes no network requests on load. The GitHub links open in a new tab only when you click them.</p>
+            <p>No. This page has no JavaScript / no executable scripts. It is a static HTML page with one local stylesheet and one inert JSON-LD metadata block in the head. It loads no external fonts, scripts, styles, images, or analytics, sets no cookies, and makes no network requests on load. The GitHub links open in a new tab only when you click them.</p>
           </details>
         </div>
       </div>
@@ -404,7 +481,7 @@ I understand this issue is public, that a private handoff is arranged only after
     <div class="wrap site-footer__inner">
       <div>
         <p class="site-footer__brand">Seed Tools</p>
-        <p class="site-footer__note">Zero-Upfront Verified Build Clearinghouse. Static page: no scripts, cookies, analytics, external fonts, or requests on load.</p>
+        <p class="site-footer__note">Zero-Upfront Verified Build Clearinghouse. Static page: no JavaScript / no executable scripts (one inert JSON-LD metadata block), no cookies, analytics, external fonts, or requests on load.</p>
       </div>
       <nav class="site-footer__nav" aria-label="Footer">
         <a href="#offer">Offer</a>

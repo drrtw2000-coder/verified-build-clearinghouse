@@ -2,12 +2,18 @@
 
 Static public page for the Seed Tools request-first offer: we build and test a small bespoke build in a sandbox first at **$0 upfront**, you review a live testable artifact and verification receipt against written acceptance criteria, and you pay the unlock price only if you accept.
 
+Canonical page: https://drrtw2000-coder.github.io/verified-build-clearinghouse/
+
 ## Files
 
-- `index.html` — the public page. No scripts, external fonts, images, stylesheets, analytics, cookies, or network requests on load.
-- `site.css` — the single local stylesheet.
-- `verify.mjs` — zero-dependency public self-check (Node 18+). Run `node verify.mjs` from this folder.
-- `.nojekyll` — tells GitHub Pages to serve the files as-is.
+- `index.html` - the public page. No JavaScript / no executable scripts; the only script element is one inert JSON-LD `WebPage` + `Service` metadata block in the head. No external fonts, images, stylesheets, analytics, cookies, or network requests on load.
+- `site.css` - the single local stylesheet.
+- `robots.txt` - allows crawling and references the canonical sitemap.
+- `sitemap.xml` - lists only the canonical clearinghouse URL.
+- `llms.txt` - plain-text one-screen summary of the offer, flow, intake and honest limits.
+- `.github/ISSUE_TEMPLATE/config.yml` - issue UI config for this repo only: blank issues are disabled and contact links redirect to the real prefilled request form and tracker on nonpagebench-store (no second request form).
+- `verify.mjs` - zero-dependency public self-check (Node 18+). Run `node verify.mjs` from this folder.
+- `.nojekyll` - tells GitHub Pages to serve the files as-is.
 
 ## Request-first and checkout status
 
@@ -15,4 +21,4 @@ Requests happen through the public GitHub issue tracker at https://github.com/dr
 
 There is no public checkout link or buy button on this page. Private Polar products exist for all three unlocks ($249, $299 and $499), and each private checkout link is sent only after written acceptance of the sandbox against agreed criteria. A Polar checkout link is issued only after the sandbox is accepted.
 
-No requests, orders, reviews, or customers are claimed. No outcome or income promises are made. n8n, Cloudflare, Polar, and GitHub are trademarks of their respective owners; no affiliation or endorsement.
+No requests, orders, reviews, or customers are claimed. No guarantee of outcomes, income, or security is made; this is not a security certification or audit. No outcome or income promises are made. n8n, Cloudflare, Polar, and GitHub are trademarks of their respective owners; no affiliation or endorsement.
