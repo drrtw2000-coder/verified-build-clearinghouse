@@ -23,6 +23,7 @@ const ISSUES_URL = 'https://github.com/drrtw2000-coder/nonpagebench-store/issues
 const ISSUE_NEW_BASE = 'https://github.com/drrtw2000-coder/nonpagebench-store/issues/new';
 const CANONICAL_PAGE_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/';
 const CANONICAL_SITEMAP_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/sitemap.xml';
+const CANONICAL_SPECIMEN_URL = 'https://drrtw2000-coder.github.io/verified-build-clearinghouse/specimen-249.html';
 const POLAR_HOST = 'polar' + '.sh';
 const POLAR_CLIENT_MARK = 'polar' + '_cl_';
 const MAILTO_MARK = 'mail' + 'to:';
@@ -248,9 +249,20 @@ check(/<meta\b[^>]*property="og:title"[^>]*content="[^"]{5,}"/i.test(html), 'og:
 check(/<meta\b[^>]*property="og:description"[^>]*content="[^"]{40,}"/i.test(html), 'og:description meta present', 'missing og:description meta');
 check(/<meta\b[^>]*property="og:type"[^>]*content="website"/i.test(html), 'og:type=website meta present', 'missing og:type=website meta');
 check(/<meta\b[^>]*property="og:site_name"[^>]*content="Seed Tools"/i.test(html), 'og:site_name meta present', 'missing og:site_name meta');
-check(!/<meta\b[^>]*(?:property="og:url"|property="og:image"|name="twitter:image")/i.test(html),
-  'no og:url or hosted-image meta tags (page is not hosted yet; no hosted image exists)',
-  'og:url, og:image or twitter:image present before a hosted URL/image exists');
+check(/<meta\b[^>]*property="og:url"[^>]*content="https:\/\/drrtw2000-coder\.github\.io\/verified-build-clearinghouse\/"/i.test(html),
+  'og:url meta matches the canonical clearinghouse URL', 'missing or wrong og:url meta');
+check(!/<meta\b[^>]*(?:property="og:image"|name="twitter:image")/i.test(html),
+  'no hosted-image meta tags (no hosted image exists)', 'og:image or twitter:image present before a hosted image exists');
+const docHead = (html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || ['', ''])[1];
+const canonicalLinkTag = (html.match(/<link\b[^>]*rel="canonical"[^>]*href="https:\/\/drrtw2000-coder\.github\.io\/verified-build-clearinghouse\/"[^>]*>/i) || [''])[0];
+const canonicalLinkTags = [...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*>/gi)];
+check(canonicalLinkTags.length === 1 && Boolean(canonicalLinkTag),
+  'exactly one canonical link matches the clearinghouse URL', 'missing, duplicate or wrong canonical link');
+check(Boolean(canonicalLinkTag) && docHead.includes(canonicalLinkTag),
+  'canonical link is inside <head>', 'canonical link is not inside <head>');
+const headSitemapTag = (html.match(/<link\b[^>]*rel="sitemap"[^>]*type="application\/xml"[^>]*title="Sitemap"[^>]*href="sitemap\.xml"[^>]*>/i) || [''])[0];
+check(Boolean(headSitemapTag) && docHead.includes(headSitemapTag),
+  'head sitemap link points at the local sitemap.xml', 'missing or wrong head sitemap link');
 check(/<meta\b[^>]*name="twitter:card"[^>]*content="summary"/i.test(html), 'twitter:card=summary meta present', 'missing twitter:card=summary meta');
 check(/<meta\b[^>]*name="twitter:title"[^>]*content="[^"]{5,}"/i.test(html), 'twitter:title meta present', 'missing twitter:title meta');
 check(/<meta\b[^>]*name="twitter:description"[^>]*content="[^"]{40,}"/i.test(html), 'twitter:description meta present', 'missing twitter:description meta');
@@ -286,6 +298,8 @@ for (const tag of tags) {
       // Inline favicon data URI; validated by the head metadata checks above.
     } else if (href.startsWith('#')) {
       if (href.length === 1 || !ids.has(href.slice(1))) badAnchors.push(href);
+    } else if (tag.name === 'link' && tag.attrs.rel === 'canonical' && href === CANONICAL_PAGE_URL) {
+      // Canonical link to this hosted page; validated by the head metadata checks above.
     } else if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) {
       if (
         APPROVED_EXTERNAL_URLS.has(href) &&
@@ -328,7 +342,7 @@ for (const asset of [...new Set(localAssets)]) {
   const clean = asset.split(/[?#]/)[0];
   check(existsSync(join(root, clean)), `local asset exists: ${clean}`, `missing local asset: ${clean}`);
 }
-check(localAssets.every((a) => a === 'site.css' || a === 'specimen-249.html'), 'the only external-file references are site.css and specimen-249.html', `unexpected local asset references: ${localAssets.join(', ')}`);
+check(localAssets.every((a) => a === 'site.css' || a === 'sitemap.xml' || a === 'specimen-249.html'), 'the only local asset references are site.css, sitemap.xml and specimen-249.html', `unexpected local asset references: ${localAssets.join(', ')}`);
 
 // Headings and landmarks
 const h1s = tags.filter((t) => t.name === 'h1');
@@ -359,8 +373,7 @@ if (scriptBlocks.length === 1) {
   check(ldAttrs.type === 'application/ld+json' && attrKeys.length === 1,
     'the single script element is inert application/ld+json metadata (only a type attribute)',
     `script element must have only type="application/ld+json"; found attributes: ${attrKeys.join(', ') || '(none)'}`);
-  const headHtml = (html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || ['', ''])[1];
-  check(headHtml.includes(ldScriptTag), 'JSON-LD metadata block is inside <head>', 'JSON-LD block is not inside <head>');
+  check(docHead.includes(ldScriptTag), 'JSON-LD metadata block is inside <head>', 'JSON-LD block is not inside <head>');
   try {
     ld = JSON.parse(ldRaw);
     pass('JSON-LD block parses as valid JSON');
@@ -446,12 +459,14 @@ check(!/<style\b/i.test(html), 'index.html has no inline <style> block', 'index.
 
 // --- External network / CSS checks ---------------------------------------
 let maskedHtml = htmlWithoutLd;
-for (const approved of APPROVED_EXTERNAL_URLS) {
+for (const approved of [...APPROVED_EXTERNAL_URLS, CANONICAL_PAGE_URL]) {
   maskedHtml = maskedHtml.split(approved).join('').split(approved.replace(/&/g, '&amp;')).join('');
 }
 check(!/https?:\/\//i.test(maskedHtml), 'no unapproved external http(s) URLs in index.html', 'index.html contains an unapproved external http(s) URL');
 check(!/(?:href|src)\s*=\s*["']\/\//i.test(maskedHtml), 'no protocol-relative URLs in index.html', 'index.html contains a protocol-relative URL');
-check(!/<link\b[^>]*\bhref="https?:/i.test(htmlWithoutLd), 'no external stylesheet/font/preload links', 'external <link> found');
+const htmlWithoutCanonicalLink = canonicalLinkTag ? htmlWithoutLd.split(canonicalLinkTag).join('') : htmlWithoutLd;
+check(!/<link\b[^>]*\bhref="https?:/i.test(htmlWithoutCanonicalLink), 'no external stylesheet/font/preload links', 'external <link> found');
+check(!/<link\b[^>]*rel="canonical"[^>]*href="https?:/i.test(htmlWithoutCanonicalLink), 'no extra canonical links to external URLs', 'unexpected external canonical link');
 check(!/style="[^"]*url\(/i.test(htmlWithoutLd), 'no inline style url() references', 'inline style url() found');
 
 check(!/https?:\/\//i.test(css), 'no external http(s) URLs in site.css', 'site.css contains an external http(s) URL');
@@ -664,13 +679,92 @@ check(html.includes('href="specimen-249.html"'), 'index.html links the worked $2
 check(/^<!DOCTYPE html>/i.test(specimenHtml.trim()) && /<html\b[^>]*\blang="en"/i.test(specimenHtml), 'specimen page is valid HTML with lang="en"', 'specimen page missing doctype/lang');
 check(/<meta\b[^>]*name="viewport"[^>]*content="width=device-width, initial-scale=1"/i.test(specimenHtml), 'specimen page has responsive viewport meta', 'specimen page missing viewport meta');
 check(/<link\b[^>]*rel="stylesheet"[^>]*href="site\.css"[^>]*>/i.test(specimenHtml), 'specimen page links local site.css', 'specimen page does not link site.css');
-check(!/<script\b/i.test(specimenHtml), 'specimen page contains no scripts', 'specimen page contains a script tag');
+const specimenHead = (specimenHtml.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || ['', ''])[1];
+const specimenCanonicalTags = [...specimenHtml.matchAll(/<link\b[^>]*rel="canonical"[^>]*>/gi)];
+const specimenCanonicalTag = (specimenHtml.match(/<link\b[^>]*rel="canonical"[^>]*href="https:\/\/drrtw2000-coder\.github\.io\/verified-build-clearinghouse\/specimen-249\.html"[^>]*>/i) || [''])[0];
+check(specimenCanonicalTags.length === 1 && Boolean(specimenCanonicalTag) && specimenHead.includes(specimenCanonicalTag),
+  'specimen page has exactly one canonical link matching its hosted URL in <head>', 'specimen page canonical link missing, duplicated or wrong');
+check(/<meta\b[^>]*property="og:title"[^>]*content="[^"]{5,}"/i.test(specimenHead), 'specimen page og:title present', 'specimen page missing og:title');
+check(/<meta\b[^>]*property="og:description"[^>]*content="[^"]{40,}"/i.test(specimenHead), 'specimen page og:description present', 'specimen page missing og:description');
+check(/<meta\b[^>]*property="og:type"[^>]*content="website"/i.test(specimenHead), 'specimen page og:type=website present', 'specimen page missing og:type=website');
+check(/<meta\b[^>]*property="og:url"[^>]*content="https:\/\/drrtw2000-coder\.github\.io\/verified-build-clearinghouse\/specimen-249\.html"/i.test(specimenHead),
+  'specimen page og:url matches its canonical URL', 'specimen page missing or wrong og:url');
+check(/<meta\b[^>]*property="og:site_name"[^>]*content="Seed Tools"/i.test(specimenHead), 'specimen page og:site_name present', 'specimen page missing og:site_name');
+check(!/<meta\b[^>]*(?:property="og:image"|name="twitter:image")/i.test(specimenHtml), 'specimen page has no hosted-image meta tags', 'specimen page has og:image or twitter:image');
+check(/<meta\b[^>]*name="twitter:card"[^>]*content="summary"/i.test(specimenHead), 'specimen page twitter:card=summary present', 'specimen page missing twitter:card');
+check(/<meta\b[^>]*name="twitter:title"[^>]*content="[^"]{5,}"/i.test(specimenHead), 'specimen page twitter:title present', 'specimen page missing twitter:title');
+check(/<meta\b[^>]*name="twitter:description"[^>]*content="[^"]{40,}"/i.test(specimenHead), 'specimen page twitter:description present', 'specimen page missing twitter:description');
+const specimenScriptBlocks = [...specimenHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+const specimenScriptOpenTags = [...specimenHtml.matchAll(/<script\b[^>]*>/gi)];
+check(specimenScriptOpenTags.length === 1 && specimenScriptBlocks.length === 1,
+  'specimen page has exactly one <script> element and it is properly closed',
+  `expected exactly one closed script element on specimen page; found ${specimenScriptOpenTags.length} open and ${specimenScriptBlocks.length} closed`);
+check(!/<script\b[^>]*\bsrc\s*=/i.test(specimenHtml), 'specimen page has no script src attributes', 'specimen page has a script src attribute');
+let specimenLd = null;
+let specimenLdScriptTag = '';
+if (specimenScriptBlocks.length === 1) {
+  const specimenLdAttrs = parseAttrs(specimenScriptBlocks[0][1]);
+  const specimenAttrKeys = Object.keys(specimenLdAttrs);
+  specimenLdScriptTag = specimenScriptBlocks[0][0];
+  check(specimenLdAttrs.type === 'application/ld+json' && specimenAttrKeys.length === 1,
+    'the specimen script element is inert application/ld+json metadata (only a type attribute)',
+    `specimen script element must have only type="application/ld+json"; found attributes: ${specimenAttrKeys.join(', ') || '(none)'}`);
+  check(specimenHead.includes(specimenLdScriptTag), 'specimen JSON-LD metadata block is inside <head>', 'specimen JSON-LD block is not inside <head>');
+  try {
+    specimenLd = JSON.parse(specimenScriptBlocks[0][2].trim());
+    pass('specimen JSON-LD block parses as valid JSON');
+  } catch (err) {
+    fail(`specimen JSON-LD block is not valid JSON: ${err.message}`);
+  }
+} else {
+  fail('specimen JSON-LD metadata block missing or malformed');
+}
+if (specimenLd) {
+  check(specimenLd['@context'] === 'https://schema.org', 'specimen JSON-LD @context is https://schema.org', 'specimen JSON-LD @context must be https://schema.org');
+  check(specimenLd['@type'] === 'WebPage' && specimenLd.url === CANONICAL_SPECIMEN_URL,
+    'specimen JSON-LD is a WebPage with the canonical specimen URL', `specimen JSON-LD WebPage/url wrong: ${specimenLd['@type']} ${specimenLd.url}`);
+  check(typeof specimenLd.name === 'string' && specimenLd.name.length >= 5 && typeof specimenLd.description === 'string' && specimenLd.description.length >= 40,
+    'specimen JSON-LD WebPage has a name and description', 'specimen JSON-LD WebPage missing name or description');
+  const specimenLdLc = JSON.stringify(specimenLd).toLowerCase();
+  check(specimenLdLc.includes('not a client order') && specimenLdLc.includes('specimen'),
+    'specimen JSON-LD labels itself a specimen and not a client order', 'specimen JSON-LD missing specimen/not-a-client-order label');
+  const specimenMainEntity = specimenLd.mainEntity || {};
+  check(specimenMainEntity['@type'] === 'CreativeWork' && typeof specimenMainEntity.name === 'string' && typeof specimenMainEntity.description === 'string',
+    'specimen JSON-LD mainEntity is a described CreativeWork', 'specimen JSON-LD mainEntity missing or malformed CreativeWork');
+  const specimenPart = specimenLd.isPartOf || {};
+  check(specimenPart['@type'] === 'WebSite' && specimenPart.name === 'Seed Tools' && specimenPart.url === CANONICAL_PAGE_URL,
+    'specimen JSON-LD isPartOf points to the Seed Tools clearinghouse WebSite', 'specimen JSON-LD isPartOf wrong or missing');
+  check(!/"aggregaterating"|"review"|"ratingvalue"|"awards?"|"telephone"|"address"|"sameas"/.test(specimenLdLc),
+    'specimen JSON-LD contains no invented reviews, ratings, awards, or contact details', 'specimen JSON-LD contains invented reviews/ratings/awards/contact details');
+  check(!/"offers?"|"price"|"pricecurrency"|"checkout"|"potentialaction"|"product"/.test(specimenLdLc),
+    'specimen JSON-LD makes no offer, price or checkout claim', 'specimen JSON-LD contains an offer/price/checkout claim');
+  check(!/\b(?:buy now|add to cart|order now|instant download)\b/.test(specimenLdLc),
+    'specimen JSON-LD makes no instant-buy claim', 'specimen JSON-LD contains an instant-buy claim');
+  check(bannedHype(JSON.stringify(specimenLd)).length === 0, 'specimen JSON-LD has no banned sales-hype terms', 'specimen JSON-LD contains banned sales-hype terms');
+  const specimenLdUrls = [...new Set((JSON.stringify(specimenLd).match(/https?:\/\/[^"\s]+/g) || []))];
+  const allowedSpecimenLdUrls = new Set([
+    'https://schema.org', CANONICAL_SPECIMEN_URL, `${CANONICAL_SPECIMEN_URL}#webpage`, CANONICAL_PAGE_URL
+  ]);
+  const badSpecimenLdUrls = specimenLdUrls.filter((u) => !allowedSpecimenLdUrls.has(u));
+  check(badSpecimenLdUrls.length === 0, 'specimen JSON-LD URLs are limited to schema.org, the specimen URL and the clearinghouse URL',
+    `specimen JSON-LD contains unapproved URLs: ${badSpecimenLdUrls.join(', ')}`);
+}
+const specimenHtmlWithoutLd = specimenLdScriptTag ? specimenHtml.split(specimenLdScriptTag).join('') : specimenHtml;
+check(specimenScriptBlocks.length === 1 && /^<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*<\/script\s*>$/i.test(specimenLdScriptTag || ''),
+  'the only script element on the specimen page is the validated inert application/ld+json metadata block',
+  'specimen page must contain no executable scripts; only one application/ld+json metadata block is allowed');
+check(!/<script\b/i.test(specimenHtmlWithoutLd), 'no executable script markup remains in specimen page', 'executable script markup found in specimen page');
+check(!/<style\b/i.test(specimenHtml), 'specimen page has no inline <style> block', 'specimen page contains an inline style block');
 const specimenLc = specimenHtml.toLowerCase();
 check(specimenLc.includes('worked internal specimen') && specimenLc.includes('not a client order'), 'specimen page prominently labels itself as a worked internal specimen, not a client order', 'specimen page missing not-a-client-order label');
 check(specimenLc.includes('no customers, paid orders, reviews or results exist yet'), 'specimen page states no customers/orders/reviews/results exist', 'specimen page missing no-customers disclosure');
 check(specimenLc.includes('no public checkout link') && specimenLc.includes('after payment') && specimenLc.includes('if you decline, nothing is owed'), 'specimen page explains zero-upfront accept-then-pay handover', 'specimen page missing handover honesty');
 check(specimenHtml.includes('href="webhook-hmac-verifier-specimen-1.0.0.zip"') && specimenHtml.includes('href="specimen-manifest.json"'), 'specimen page links the ZIP and manifest', 'specimen page missing ZIP/manifest link');
-const specimenMasked = specimenHtml.split(ISSUES_URL).join('').replace(/href="https:\/\/drrtw2000-coder\.github\.io\/[^"]*"/g, '');
+const specimenRest = specimenHtmlWithoutLd
+  .replace(/<link\b[^>]*rel="canonical"[^>]*>/gi, '')
+  .replace(/<meta\b[^>]*property="og:[^"]*"[^>]*>/gi, '')
+  .replace(/<meta\b[^>]*name="twitter:[^"]*"[^>]*>/gi, '');
+const specimenMasked = specimenRest.split(ISSUES_URL).join('').replace(/href="https:\/\/drrtw2000-coder\.github\.io\/[^"]*"/g, '');
 check(!/https?:\/\//i.test(specimenMasked.replace(/data:image\/svg\+xml,[^"]+/g, '')), 'specimen page has no unapproved external URLs', 'specimen page contains an unapproved external URL');
 let manifest = null;
 try { manifest = JSON.parse(manifestText); } catch { manifest = null; }

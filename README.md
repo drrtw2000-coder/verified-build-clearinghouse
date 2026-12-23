@@ -6,13 +6,13 @@ Canonical page: https://drrtw2000-coder.github.io/verified-build-clearinghouse/
 
 ## Files
 
-- `index.html` - the public page. No JavaScript / no executable scripts; the only script element is one inert JSON-LD `WebPage` + `Service` metadata block in the head. No external fonts, images, stylesheets, analytics, cookies, or network requests on load.
+- `index.html` - the public page. No JavaScript / no executable scripts; the only script element is one inert JSON-LD `WebPage` + `Service` metadata block in the head. Head metadata includes `<link rel="canonical">`, matching `og:url`, and a head sitemap link to `sitemap.xml`. No external fonts, images, stylesheets, analytics, cookies, or network requests on load.
 - `site.css` - the single local stylesheet.
 - `robots.txt` - allows crawling and references the canonical sitemap.
 - `sitemap.xml` - lists only the canonical clearinghouse URL.
 - `llms.txt` - plain-text one-screen summary of the offer, flow, intake and honest limits.
 - `.github/ISSUE_TEMPLATE/config.yml` - issue UI config for this repo only: blank issues are disabled and contact links redirect to the real prefilled request form and tracker on nonpagebench-store (no second request form).
-- `specimen-249.html` - worked internal $249 specimen page (Webhook HMAC Verifier): clearly labelled NOT A CLIENT ORDER; intake brief, acceptance checks, verbatim 12/12 test receipt, SHA-256 manifest, zero-upfront sequence and honest limits.
+- `specimen-249.html` - worked internal $249 specimen page (Webhook HMAC Verifier): clearly labelled NOT A CLIENT ORDER; intake brief, acceptance checks, verbatim 12/12 test receipt, SHA-256 manifest, zero-upfront sequence and honest limits. Head declares canonical/OG/Twitter metadata and one inert JSON-LD `WebPage` + `CreativeWork` block (no offers, prices, reviews, ratings, awards, or checkout links; no executable scripts).
 - `specimen-manifest.json` - file hashes, byte sizes, test summary and ZIP hash for the specimen.
 - `webhook-hmac-verifier-specimen-1.0.0.zip` - downloadable 8,739-byte specimen ZIP.
 - `verify.mjs` - zero-dependency public self-check (Node 18+). Run `node verify.mjs` from this folder.
