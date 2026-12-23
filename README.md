@@ -1,0 +1,18 @@
+# Zero-Upfront Verified Build Clearinghouse
+
+Static public page for the Seed Tools request-first offer: we build and test a small bespoke build in a sandbox first at **$0 upfront**, you review a live testable artifact and verification receipt against written acceptance criteria, and you pay the unlock price only if you accept.
+
+## Files
+
+- `index.html` — the public page. No scripts, external fonts, images, stylesheets, analytics, cookies, or network requests on load.
+- `site.css` — the single local stylesheet.
+- `verify.mjs` — zero-dependency public self-check (Node 18+). Run `node verify.mjs` from this folder.
+- `.nojekyll` — tells GitHub Pages to serve the files as-is.
+
+## Request-first and checkout status
+
+Requests happen through the public GitHub issue tracker at https://github.com/drrtw2000-coder/nonpagebench-store/issues (the page includes a prefilled new-issue link). Do not post passwords, API keys, tokens, `.env` values, or private code in a public issue.
+
+There is no public checkout link or buy button on this page. A private Polar checkout link for the $249 unlock exists and is sent only after written acceptance of the sandbox; no Polar product exists yet for the $299 or $499 builds. A Polar checkout link is issued only after the sandbox is accepted.
+
+No requests, orders, reviews, or customers are claimed. No outcome or income promises are made. n8n, Cloudflare, Polar, and GitHub are trademarks of their respective owners; no affiliation or endorsement.
